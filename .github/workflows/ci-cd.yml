@@ -74,6 +74,15 @@ jobs:
           vercel build --environment="$DEPLOY_TARGET"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          # Карти коду надсилаються в Sentry під час збірки.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+      # Карта коду розкриває весь вихідний код, тому на сайт вона потрапити не може.
+      - name: Перевірити, що карт коду немає у збірці
+        run: |
+          maps=$(find dist .vercel/output -name '*.map')
+          if [ -n "$maps" ]; then echo "$maps"; exit 1; fi
       - run: npm run analyze
       - name: Зберегти dist
         uses: actions/upload-artifact@v7
