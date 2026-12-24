@@ -19,7 +19,7 @@ const totalLoad = computed(() => getTotalLoad(devices, selectedIds.value))
         <label class="device-card">
           <input v-model="selectedIds" type="checkbox" :value="device.id" />
           <span class="device-name">{{ device.name }}</span>
-          <span class="device-watts">{{ device.watts }} Вт</span>
+          <span class="device-watts">{{ device.averageWatts }} Вт</span>
         </label>
       </li>
     </ul>

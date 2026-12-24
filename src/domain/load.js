@@ -2,5 +2,5 @@
 export function getTotalLoad(devices, selectedIds) {
   return devices
     .filter((device) => selectedIds.includes(device.id))
-    .reduce((total, device) => total + device.watts, 0)
+    .reduce((total, device) => total + device.averageWatts, 0)
 }
