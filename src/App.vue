@@ -1,6 +1,8 @@
 <script setup>
 import { defineAsyncComponent, provide, ref } from 'vue'
+import { useAnalytics } from './analytics/analytics.js'
 import AddDeviceDialog from './components/AddDeviceDialog.vue'
+import AnalyticsConsent from './components/AnalyticsConsent.vue'
 import AppStatus from './components/AppStatus.vue'
 import AdvicePanel from './components/AdvicePanel.vue'
 import BatterySettings from './components/BatterySettings.vue'
@@ -8,6 +10,7 @@ import DayTimeline from './components/DayTimeline.vue'
 import DeviceList from './components/DeviceList.vue'
 import HouseScene from './components/HouseScene.vue'
 import PowerStatus from './components/PowerStatus.vue'
+import QuickAdd from './components/QuickAdd.vue'
 import StationCompare from './components/StationCompare.vue'
 import { useDayPlayback } from './composables/useDayPlayback.js'
 import { createHome, HOME_KEY } from './composables/useHome.js'
@@ -24,8 +27,16 @@ const showStationCompare = useStationCompareFlag(window.localStorage)
 const showMonitoringCheck = new URLSearchParams(window.location.search).has('monitoring-check')
 const MonitoringCheck = defineAsyncComponent(() => import('./components/MonitoringCheck.vue'))
 
+const { isAvailable: hasAnalytics, consent, showsQuickAdd } = useAnalytics()
+const consentPanel = ref(null)
+
 const dialog = ref(null)
 const stage = ref(null)
+
+function openConsent() {
+  consentPanel.value.open()
+  window.scrollTo({ top: 0 })
+}
 
 function showAddedDevice() {
   stage.value.scrollIntoView?.({ block: 'nearest' })
@@ -40,6 +51,8 @@ function showAddedDevice() {
         Дізнайся, які прилади працюватимуть без світла і на скільки вистачить батареї.
       </p>
     </header>
+
+    <AnalyticsConsent ref="consentPanel" />
 
     <main>
       <section ref="stage" class="stage" aria-label="Мій дім зараз">
@@ -58,6 +71,8 @@ function showAddedDevice() {
           {{ hasFreeSlot ? 'Додати прилад' : 'У домі більше немає місця' }}
         </button>
       </div>
+
+      <QuickAdd v-if="showsQuickAdd" />
 
       <DayTimeline @seek="stopPlayback" />
 
@@ -79,6 +94,9 @@ function showAddedDevice() {
         Оцінка за середньою потужністю, ККД 85 % і зарядкою до 500 Вт. Пускову потужність приладів
         застосунок не враховує.
       </p>
+      <button v-if="hasAnalytics && consent" type="button" @click="openConsent">
+        Статистика: {{ consent === 'granted' ? 'дозволено' : 'вимкнено' }}. Змінити
+      </button>
       <AppStatus />
     </footer>
 

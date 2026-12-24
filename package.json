@@ -28,6 +28,7 @@
     "@fontsource-variable/unbounded": "^5.3.1",
     "@sentry/vue": "^11.29.0",
     "@vercel/flags-core": "^1.12.3",
+    "posthog-js": "^1.467.13",
     "vue": "^3.5.48"
   },
   "devDependencies": {

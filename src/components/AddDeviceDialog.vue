@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue'
+import { track } from '../analytics/analytics.js'
 import { useHome } from '../composables/useHome.js'
 import { OTHER_KIND, presets } from '../data/presets.js'
 import { getAverageWatts, MAX_NAME_LENGTH, MAX_WATTS } from '../domain/customDevice.js'
@@ -36,6 +37,7 @@ function open() {
   trackStep('Відкрито форму додавання приладу')
   choose(presets[0])
   dialog.value.showModal()
+  track('add_device_dialog_opened')
 }
 
 function submit() {

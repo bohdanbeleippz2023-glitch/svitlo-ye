@@ -1,4 +1,5 @@
 import { onScopeDispose, ref } from 'vue'
+import { track } from '../analytics/analytics.js'
 import { STEPS_PER_DAY } from '../domain/time.js'
 
 const TICK_MS = 120
@@ -19,6 +20,7 @@ export function useDayPlayback(step) {
     stop()
     step.value = 0
     isPlaying.value = true
+    track('day_playback_started')
     timer = setInterval(() => {
       step.value = Math.min(LAST_STEP, step.value + STEPS_PER_TICK)
       if (step.value === LAST_STEP) stop()

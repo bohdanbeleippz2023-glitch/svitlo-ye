@@ -1,4 +1,5 @@
 import { computed, inject, ref, watch } from 'vue'
+import { track } from '../analytics/analytics.js'
 import { devices as catalog } from '../data/devices.js'
 import { getAdvice } from '../domain/advice.js'
 import { createCustomDevice, validateDevice } from '../domain/customDevice.js'
@@ -11,6 +12,12 @@ import { log, startAction, trackStep } from '../utils/logger.js'
 
 export const HOME_KEY = Symbol('home')
 const EVENING_STEP = 226
+
+// Назву приладу вводить людина, тому в аналітику йде лише його тип.
+const describe = (device) => ({
+  device_kind: device.kind ?? device.id,
+  is_custom: device.slot !== undefined,
+})
 
 const toggled = (list, value) =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
@@ -64,6 +71,11 @@ export function createHome({ storage }) {
     notice.value = { id: notice.value?.id ?? null, text }
   })
 
+  watch(capacityWh, (value) => track('station_capacity_selected', { capacity_wh: value }))
+  watch(startCharge, (value) =>
+    track('start_charge_changed', { start_charge_percent: Math.round(value * 100) }),
+  )
+
   const findDevice = (id) => devices.value.find((device) => device.id === id)
   const isOn = (id) => selectedIds.value.includes(id)
   const isRunning = (id) => isOn(id) && status.value.source !== 'none'
@@ -75,17 +87,32 @@ export function createHome({ storage }) {
     const change = isOn(id) ? 'увімкнено, +' : 'вимкнено, −'
     const text = `${device.name}: ${change}${device.averageWatts} Вт. Разом ${totalWatts.value} Вт.`
     notice.value = { id, text }
+    track('device_toggled', {
+      ...describe(device),
+      is_on: isOn(id),
+      total_watts: totalWatts.value,
+    })
   }
 
   function toggleOutage(hour) {
     outageHours.value = toggled(outageHours.value, hour)
+    track('outage_hour_toggled', {
+      hour,
+      is_outage: outageHours.value.includes(hour),
+      outage_hours_count: outageHours.value.length,
+    })
   }
 
   // Повертає помилки полів. Якщо їх немає, прилад уже стоїть у домі й увімкнений.
-  function addDevice(input) {
+  // source показує, звідки додали прилад: 'dialog' або 'quick_add'.
+  function addDevice(input, source = 'dialog') {
     startAction('add_device')
     const errors = validateDevice(input)
-    if (Object.keys(errors).length > 0) return errors
+    const invalidFields = Object.keys(errors)
+    if (invalidFields.length > 0) {
+      track('device_add_failed', { source, invalid_fields: invalidFields })
+      return errors
+    }
 
     const slot = slots.findIndex((_, index) =>
       customDevices.value.every((device) => device.slot !== index),
@@ -101,6 +128,12 @@ export function createHome({ storage }) {
       id: device.id,
       text: `${device.name} тепер у домі. Торкнись кружечка, щоб вимкнути.`,
     }
+    track('device_added', {
+      ...describe(device),
+      source,
+      average_watts: device.averageWatts,
+      custom_devices_count: customDevices.value.length,
+    })
     return {}
   }
 
@@ -110,6 +143,10 @@ export function createHome({ storage }) {
     customDevices.value = customDevices.value.filter((item) => item.id !== id)
     selectedIds.value = selectedIds.value.filter((item) => item !== id)
     notice.value = { id: null, text: `${device.name}: прибрано з дому.` }
+    track('device_removed', {
+      ...describe(device),
+      custom_devices_count: customDevices.value.length,
+    })
   }
 
   function applyAdvice() {
@@ -118,6 +155,10 @@ export function createHome({ storage }) {
     const names = turnOffIds.map((id) => findDevice(id).name).join(', ')
     selectedIds.value = selectedIds.value.filter((id) => !turnOffIds.includes(id))
     notice.value = { id: null, text: `Вимкнено за порадою: ${names}.` }
+    track('advice_applied', {
+      turned_off_count: turnOffIds.length,
+      total_watts: totalWatts.value,
+    })
   }
 
   return {
