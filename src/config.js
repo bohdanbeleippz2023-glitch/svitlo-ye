@@ -10,3 +10,5 @@ export function getAppStatus(env = import.meta.env) {
   const id = Object.hasOwn(labels, env.VITE_APP_STATUS) ? env.VITE_APP_STATUS : 'development'
   return { id, label: labels[id] }
 }
+
+const unusedDemoVariable = 42
