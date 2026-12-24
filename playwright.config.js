@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
+const preview = `npm run preview -- --port ${PORT} --strictPort`
+// У CI тести отримують уже зібрану папку dist, тож друга збірка не потрібна.
+const usesReadyDist = process.env.E2E_USE_DIST === 'true'
 
 // E2E перевіряє готову збірку, а не сервер розробки.
 export default defineConfig({
@@ -18,7 +21,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chromium' } }],
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    command: usesReadyDist ? preview : `npm run build && ${preview}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
   },
