@@ -25,6 +25,7 @@
 - Vue 3
 - Vite
 - JavaScript
+- Vitest, Vue Test Utils, Playwright, Stryker
 
 ## Як запустити
 
@@ -45,6 +46,25 @@ npm run dev
 npm run build
 ```
 
+## Тести
+
+| Команда | Що робить |
+| --- | --- |
+| `npm run test:unit` | модульні тести розрахунків, сховища та програвання доби |
+| `npm run test:integration` | компоненти разом зі станом дому |
+| `npm run test:unit:coverage` | модульні та інтеграційні тести зі звітом про покриття в `coverage/index.html` |
+| `npm run test:e2e` | сценарії користувача та доступність у браузері |
+| `npm run test:mutation` | мутаційне тестування `src/domain`, звіт у `reports/mutation` |
+| `npm run verify` | тести з покриттям, потім збірка |
+
+Перед першим запуском E2E-тестів завантаж браузер:
+
+```bash
+npx playwright install chromium --no-shell
+```
+
+Якщо покриття нижче за 90 % (для розгалужень 85 %), `npm run verify` зупиняється і збірка не починається.
+
 ## Структура
 
 - `src/components` — компоненти інтерфейсу, `scene` — частини будинку;
@@ -53,3 +73,4 @@ npm run build
 - `src/domain` — розрахунки, не пов'язані з інтерфейсом;
 - `src/scene` — координати приладів у будинку та кольори неба;
 - `src/services` — збереження налаштувань у браузері.
+- `tests/unit`, `tests/integration`, `e2e` — тести за рівнями.
