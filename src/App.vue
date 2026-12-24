@@ -6,7 +6,7 @@ import DeviceCatalog from './components/DeviceCatalog.vue'
   <main>
     <header class="intro">
       <h1>Світло є</h1>
-      <p>Дізнайся, як твій дім переживе відключення світла.</p>
+      <p>Дізнайся, на скільки вистачить батареї без світла.</p>
     </header>
     <DeviceCatalog />
   </main>
