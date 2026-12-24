@@ -5,6 +5,9 @@ export const INVERTER_EFFICIENCY = 0.85
 export const MAX_CHARGE_WATTS = 500
 // Станція заряджається не швидше, ніж на половину ємності за годину.
 export const MAX_CHARGE_RATE = 0.5
+// Допуск на похибку дробових чисел: без нього повністю використаний заряд
+// виглядав би як нестача мільярдної частки ват-години.
+const TOLERANCE_WH = 1e-6
 
 function assertValidInput({ capacityWh, startCharge, loadWatts, outageHours }) {
   if (!Number.isFinite(capacityWh) || capacityWh <= 0) {
@@ -45,8 +48,8 @@ export function simulateDay({ capacityWh, startCharge, loadWatts, outageHours })
     if (!outageHours.includes(getHour(step))) {
       isDepleted = false
       energyWh = Math.min(capacityWh, energyWh + chargedPerStep)
-    } else if (!isDepleted && energyWh >= usedPerStep) {
-      energyWh -= usedPerStep
+    } else if (!isDepleted && energyWh + TOLERANCE_WH >= usedPerStep) {
+      energyWh = Math.max(0, energyWh - usedPerStep)
     } else {
       // Розряджена станція не вмикається знову, доки не повернеться світло.
       isDepleted = true
