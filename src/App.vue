@@ -11,7 +11,7 @@ import PowerStatus from './components/PowerStatus.vue'
 import StationCompare from './components/StationCompare.vue'
 import { useDayPlayback } from './composables/useDayPlayback.js'
 import { createHome, HOME_KEY } from './composables/useHome.js'
-import { isFeatureEnabled } from './featureFlags.js'
+import { useStationCompareFlag } from './composables/useStationCompareFlag.js'
 
 const home = createHome({ storage: window.localStorage })
 provide(HOME_KEY, home)
@@ -19,7 +19,7 @@ provide(HOME_KEY, home)
 const { notice, hasFreeSlot } = home
 const { isPlaying, toggle: togglePlayback, stop: stopPlayback } = useDayPlayback(home.step)
 
-const showStationCompare = isFeatureEnabled('stationCompare')
+const showStationCompare = useStationCompareFlag(window.localStorage)
 
 const dialog = ref(null)
 const stage = ref(null)
