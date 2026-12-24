@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createCustomDevice,
+  formatAddedDate,
   getAverageWatts,
   validateDevice,
 } from '../../src/domain/customDevice.js'
@@ -17,14 +18,19 @@ describe('власний прилад', () => {
   })
 
   it('створює прилад для вибраного місця', () => {
-    expect(createCustomDevice({ ...coffee, name: '  Кава ' }, 2)).toEqual({
+    expect(createCustomDevice({ ...coffee, name: '  Кава ' }, 2, 1000)).toEqual({
       id: 'custom-2',
       kind: 'coffee',
       name: 'Кава',
       averageWatts: 65,
       importance: 0,
       slot: 2,
+      addedAt: 1000,
     })
+  })
+
+  it('показує день, коли прилад додано', () => {
+    expect(formatAddedDate(new Date(2026, 11, 24).getTime())).toMatch(/^додано 24 груд/)
   })
 
   it('малює невідомий вид як «Інший прилад»', () => {

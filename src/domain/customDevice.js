@@ -28,7 +28,11 @@ export function validateDevice({ name, watts, minutesPerHour }) {
   return errors
 }
 
-export function createCustomDevice({ kind, name, watts, minutesPerHour }, slot) {
+export function createCustomDevice(
+  { kind, name, watts, minutesPerHour },
+  slot,
+  addedAt = Date.now(),
+) {
   return {
     id: `custom-${slot}`,
     kind: presets.some((preset) => preset.kind === kind) ? kind : OTHER_KIND,
@@ -36,5 +40,12 @@ export function createCustomDevice({ kind, name, watts, minutesPerHour }, slot) 
     averageWatts: getAverageWatts(watts, minutesPerHour),
     importance: CUSTOM_IMPORTANCE,
     slot,
+    addedAt,
   }
+}
+
+const dayFormat = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short' })
+
+export function formatAddedDate(addedAt) {
+  return `додано ${dayFormat.format(new Date(addedAt))}`
 }

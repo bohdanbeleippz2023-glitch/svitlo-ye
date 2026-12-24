@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref } from 'vue'
 import { useHome } from '../composables/useHome.js'
+import { formatAddedDate } from '../domain/customDevice.js'
 
 const { devices, isOn, toggleDevice, removeDevice, totalWatts } = useHome()
 const title = ref(null)
@@ -30,7 +31,10 @@ async function remove(id) {
         :aria-pressed="isOn(device.id)"
         @click="toggleDevice(device.id)"
       >
-        <span>{{ device.name }}</span>
+        <span>
+          {{ device.name }}
+          <small v-if="isCustom(device)" class="added">{{ formatAddedDate(device.addedAt) }}</small>
+        </span>
         <span class="watts">{{ device.averageWatts }} Вт</span>
       </button>
       <button
@@ -90,6 +94,11 @@ strong {
   background: var(--light);
   color: var(--on-light);
   font-weight: 600;
+}
+
+.added {
+  display: block;
+  font-weight: 400;
 }
 
 .watts {
