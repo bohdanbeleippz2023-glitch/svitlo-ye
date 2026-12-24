@@ -12,6 +12,7 @@ export default defineConfig([
     'test-results',
     'reports',
     '.stryker-tmp',
+    '.vercel',
   ]),
   js.configs.recommended,
   vue.configs['flat/recommended'],

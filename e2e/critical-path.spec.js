@@ -40,6 +40,8 @@ test('людина додає кавомашину, вимикає її в бу�
   await expect(page.getByTestId('total')).toHaveText('270 Вт')
 })
 
-test('готова збірка позначена як робоча версія', async ({ page }) => {
-  await expect(page.getByTestId('app-status')).toHaveText('Робоча версія')
+test('збірка показує, у якому режимі вона працює', async ({ page }) => {
+  // У CI збірка для Pull Request тестова, а для main робоча.
+  const label = process.env.E2E_APP_STATUS === 'preview' ? 'Тестова версія' : 'Робоча версія'
+  await expect(page.getByTestId('app-status')).toHaveText(label)
 })

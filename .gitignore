@@ -35,3 +35,6 @@ test-results
 playwright-report
 reports
 .stryker-tmp
+
+# Vercel
+.vercel
