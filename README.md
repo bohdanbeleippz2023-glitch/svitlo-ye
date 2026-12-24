@@ -1,5 +1,7 @@
 # Світло є
 
+[![CI/CD Pipeline](https://github.com/bohdanbeleippz2023-glitch/svitlo-ye/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/bohdanbeleippz2023-glitch/svitlo-ye/actions/workflows/ci-cd.yml)
+
 Вебзастосунок, який допомагає зрозуміти, як твій дім переживе відключення світла.
 
 ## Навіщо
@@ -91,6 +93,18 @@ npx playwright install chromium --no-shell
 ```
 
 Якщо покриття нижче за 90 % (для розгалужень 85 %), `npm run verify` зупиняється і збірка не починається.
+
+## CI/CD
+
+GitHub Actions запускає конвеєр [ci-cd.yml](.github/workflows/ci-cd.yml) для кожного Pull Request і кожного оновлення `main`:
+
+```text
+Стиль коду ───────┐
+                  ├─► Збірка ─► E2E-тести ─► Розгортання (лише main)
+Тести й покриття ─┘
+```
+
+Папку `dist` збираємо один раз. Її ж перевіряють E2E-тести, і вона ж іде на розгортання. Якщо будь-який етап не пройшов, наступні не запускаються.
 
 ## Структура
 
