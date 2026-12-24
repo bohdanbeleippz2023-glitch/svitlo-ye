@@ -33,6 +33,10 @@ describe('власний прилад', () => {
     expect(formatAddedDate(new Date(2026, 11, 24).getTime())).toMatch(/^додано 24 груд/)
   })
 
+  it.each([[undefined], [null], ['не дата']])('не показує дату, якщо збережено %s', (addedAt) => {
+    expect(formatAddedDate(addedAt)).toBe('')
+  })
+
   it('малює невідомий вид як «Інший прилад»', () => {
     expect(createCustomDevice({ ...coffee, kind: 'rocket' }, 0).kind).toBe('other')
   })

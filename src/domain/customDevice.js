@@ -46,6 +46,8 @@ export function createCustomDevice(
 
 const dayFormat = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short' })
 
+// У приладів, збережених до появи цього поля, дати немає.
 export function formatAddedDate(addedAt) {
-  return `додано ${dayFormat.format(new Date(addedAt))}`
+  const date = new Date(addedAt ?? NaN)
+  return Number.isNaN(date.getTime()) ? '' : `додано ${dayFormat.format(date)}`
 }

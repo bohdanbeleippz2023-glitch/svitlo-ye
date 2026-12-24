@@ -22,6 +22,15 @@ afterEach(() => {
 })
 
 describe('будинок, список і порада працюють разом', () => {
+  it('показує прилад, збережений попередньою версією без дати', () => {
+    const device = { id: 'custom-0', kind: 'coffee', name: 'Кавомашина', averageWatts: 65 }
+    const home = { customDevices: [{ ...device, importance: 0, slot: 0 }] }
+    openApp(createFakeStorage({ 'svitlo-ye:home': JSON.stringify(home) }))
+
+    expect(app.get('.devices').text()).toContain('Кавомашина')
+    expect(app.get('.devices').text()).not.toContain('додано')
+  })
+
   it('вимикає прилад у будинку й оновлює список, суму та пораду', async () => {
     openApp()
     expect(text('advice')).toContain('Батарея сяде о 11:10')
