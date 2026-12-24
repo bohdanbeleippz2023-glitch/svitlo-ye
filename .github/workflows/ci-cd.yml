@@ -141,10 +141,11 @@ jobs:
           path: .vercel/output/
       - name: Розгорнути на Vercel
         id: vercel
+        shell: bash
         run: |
           npm install --global "vercel@$VERCEL_VERSION"
-          vercel deploy --prebuilt --environment="$DEPLOY_TARGET" --yes --json > deploy.json
-          url=$(jq -er '.deployment.productionUrl // .deployment.url' deploy.json)
+          vercel deploy --prebuilt --environment="$DEPLOY_TARGET" --yes --json | tee deploy.json
+          url=$(jq -er '(.deployment // .) | .productionUrl // .url' deploy.json)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Розгорнуто ($DEPLOY_TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
         env:
