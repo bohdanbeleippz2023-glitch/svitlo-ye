@@ -3,6 +3,7 @@ import { presets } from '../data/presets.js'
 import { MAX_NAME_LENGTH, MAX_WATTS } from '../domain/customDevice.js'
 import { HOURS_PER_DAY } from '../domain/time.js'
 import { slots } from '../scene/layout.js'
+import { log, reportError } from '../utils/logger.js'
 
 export const STORAGE_KEY = 'svitlo-ye:home'
 export const capacityOptions = [500, 1024, 2048, 3600]
@@ -64,16 +65,20 @@ export function loadHome(storage) {
   try {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY))
     return saved && typeof saved === 'object' ? sanitizeHome(saved) : getDefaultHome()
-  } catch {
+  } catch (error) {
     // Сховище недоступне або дані пошкоджені: починаємо зі стандартного дому.
+    log('warn', 'saved_home_unreadable', { reason: error.name })
     return getDefaultHome()
   }
 }
 
+// Повертає false, якщо зберегти не вдалося. Застосунок при цьому працює далі.
 export function saveHome(storage, home) {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(home))
-  } catch {
-    // Без сховища налаштування працюють до оновлення сторінки.
+    return true
+  } catch (error) {
+    reportError(error, { feature: 'home_save', devices: home.selectedIds.length })
+    return false
   }
 }

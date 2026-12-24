@@ -9,6 +9,8 @@ export default mergeConfig(
       include: ['tests/**/*.test.js'],
       setupFiles: ['tests/support/setup.js'],
       restoreMocks: true,
+      // Записи логера перевіряють окремі тести, у виводі вони заважають.
+      onConsoleLog: (line) => !line.startsWith('{"'),
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{js,vue}'],

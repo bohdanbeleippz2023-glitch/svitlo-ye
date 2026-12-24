@@ -3,6 +3,7 @@ import { computed, nextTick, reactive, ref } from 'vue'
 import { useHome } from '../composables/useHome.js'
 import { OTHER_KIND, presets } from '../data/presets.js'
 import { getAverageWatts, MAX_NAME_LENGTH, MAX_WATTS } from '../domain/customDevice.js'
+import { trackStep } from '../utils/logger.js'
 
 const emit = defineEmits(['added'])
 const { addDevice } = useHome()
@@ -25,12 +26,14 @@ function choose(preset) {
 
 async function choosePreset(preset) {
   choose(preset)
+  trackStep('Вибрано варіант приладу', { kind: preset.kind })
   if (preset.kind !== OTHER_KIND) return
   await nextTick()
   nameInput.value.focus()
 }
 
 function open() {
+  trackStep('Відкрито форму додавання приладу')
   choose(presets[0])
   dialog.value.showModal()
 }
