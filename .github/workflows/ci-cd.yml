@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Ручний запуск: зібрати й розгорнути main ще раз, наприклад після зміни прапорця у Vercel.
+  workflow_dispatch:
 
 # Конвеєр лише читає код, тому інших прав йому не даємо.
 permissions:
@@ -17,6 +19,11 @@ concurrency:
 
 env:
   NODE_VERSION: 24
+  VERCEL_VERSION: 69.10.0
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  # main іде в робочу версію, Pull Request отримує власну тестову адресу.
+  DEPLOY_TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
 
 jobs:
   lint:
@@ -59,7 +66,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # Змінні, зокрема прапорці функцій, беремо з налаштувань Vercel для потрібного середовища.
+      - name: Зібрати для Vercel
+        run: |
+          npm install --global "vercel@$VERCEL_VERSION"
+          vercel pull --yes --environment="$DEPLOY_TARGET"
+          vercel build --environment="$DEPLOY_TARGET"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - run: npm run analyze
       - name: Зберегти dist
         uses: actions/upload-artifact@v7
@@ -68,8 +82,16 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 7
+      - name: Зберегти збірку для Vercel
+        uses: actions/upload-artifact@v7
+        with:
+          name: vercel-output
+          path: .vercel/output/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
 
-  # Перевіряє саме той артефакт, який піде на розгортання.
+  # Перевіряє ту саму збірку, яка піде на розгортання.
   e2e:
     name: E2E-тести
     needs: build
@@ -91,6 +113,7 @@ jobs:
       - run: npm run test:e2e
         env:
           E2E_USE_DIST: 'true'
+          E2E_APP_STATUS: ${{ env.DEPLOY_TARGET }}
       - name: Зберегти звіт Playwright
         if: failure()
         uses: actions/upload-artifact@v7
@@ -102,14 +125,28 @@ jobs:
   deploy:
     name: Розгортання
     needs: [build, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Preview' }}
+      url: ${{ steps.vercel.outputs.url }}
     steps:
-      - name: Завантажити dist
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Завантажити збірку
         uses: actions/download-artifact@v8
         with:
-          name: dist
-          path: dist/
-      - name: Показати, що готово до розгортання
-        run: ls -lR dist
+          name: vercel-output
+          path: .vercel/output/
+      - name: Розгорнути на Vercel
+        id: vercel
+        shell: bash
+        run: |
+          npm install --global "vercel@$VERCEL_VERSION"
+          vercel deploy --prebuilt --environment="$DEPLOY_TARGET" --yes --json | tee deploy.json
+          url=$(jq -er '(.deployment // .) | .productionUrl // .url' deploy.json)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Розгорнуто ($DEPLOY_TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
