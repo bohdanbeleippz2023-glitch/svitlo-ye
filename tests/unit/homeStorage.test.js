@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  getDefaultHome,
-  loadHome,
-  saveHome,
-  STORAGE_KEY,
-} from '../../src/services/homeStorage.js'
+import { getDefaultHome, loadHome, saveHome, STORAGE_KEY } from '../../src/services/homeStorage.js'
 
 // Mock: перевіряємо, як код звертається до сховища, без справжнього браузера.
 const createStorageMock = (saved = null) => ({

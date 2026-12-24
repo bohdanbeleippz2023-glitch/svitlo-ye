@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test'
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-test('сторінка й вікно додавання не мають порушень WCAG AA, які знаходить axe', async ({ page }) => {
+test('сторінка й вікно додавання не мають порушень WCAG AA, які знаходить axe', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const main = await new AxeBuilder({ page }).withTags(tags).analyze()

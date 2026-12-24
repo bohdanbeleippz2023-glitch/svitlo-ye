@@ -50,12 +50,7 @@ const lamps = [
     <rect x="214" y="330" width="54" height="96" rx="5" fill="#eef0e6" />
     <path d="M241 330h22q5 0 5 5v86q0 5-5 5h-22z" fill="#cbd5cd" />
     <path d="M214 362h54" stroke="#7f938c" stroke-width="2.5" />
-    <path
-      d="M221 340v14M221 370v24"
-      stroke="#58716a"
-      stroke-width="3.5"
-      stroke-linecap="round"
-    />
+    <path d="M221 340v14M221 370v24" stroke="#58716a" stroke-width="3.5" stroke-linecap="round" />
     <circle cx="260" cy="339" r="2.8" :fill="running ? '#38b27b' : '#7f938c'" />
   </template>
 
@@ -86,14 +81,7 @@ const lamps = [
 
   <template v-else-if="kind === 'microwave'">
     <rect x="-23" y="-27" width="46" height="27" rx="3" fill="#f6f1e3" />
-    <rect
-      x="-19"
-      y="-23"
-      width="28"
-      height="19"
-      rx="2"
-      :fill="running ? '#ffb35c' : '#22393a'"
-    />
+    <rect x="-19" y="-23" width="28" height="19" rx="2" :fill="running ? '#ffb35c' : '#22393a'" />
     <circle cx="16" cy="-18" r="3" fill="#58716a" />
     <circle cx="16" cy="-9" r="3" fill="#58716a" />
   </template>

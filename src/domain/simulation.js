@@ -33,8 +33,7 @@ export function simulateDay({ capacityWh, startCharge, loadWatts, outageHours })
   assertValidInput({ capacityWh, startCharge, loadWatts, outageHours })
 
   const usedPerStep = loadWatts / INVERTER_EFFICIENCY / STEPS_PER_HOUR
-  const chargedPerStep =
-    Math.min(MAX_CHARGE_WATTS, capacityWh * MAX_CHARGE_RATE) / STEPS_PER_HOUR
+  const chargedPerStep = Math.min(MAX_CHARGE_WATTS, capacityWh * MAX_CHARGE_RATE) / STEPS_PER_HOUR
 
   const charge = []
   const powered = []

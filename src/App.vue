@@ -1,6 +1,7 @@
 <script setup>
 import { provide, ref } from 'vue'
 import AddDeviceDialog from './components/AddDeviceDialog.vue'
+import AppStatus from './components/AppStatus.vue'
 import AdvicePanel from './components/AdvicePanel.vue'
 import BatterySettings from './components/BatterySettings.vue'
 import DayTimeline from './components/DayTimeline.vue'
@@ -62,9 +63,12 @@ function showAddedDevice() {
       </div>
     </main>
 
-    <footer class="soft">
-      Оцінка за середньою потужністю, ККД 85 % і зарядкою до 500 Вт. Пускову потужність приладів
-      застосунок не враховує.
+    <footer>
+      <p class="soft">
+        Оцінка за середньою потужністю, ККД 85 % і зарядкою до 500 Вт. Пускову потужність приладів
+        застосунок не враховує.
+      </p>
+      <AppStatus />
     </footer>
 
     <AddDeviceDialog ref="dialog" @added="showAddedDevice" />
@@ -117,8 +121,17 @@ function showAddedDevice() {
 }
 
 footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
   padding-block: 1.125rem 2rem;
   border-top: 1px solid var(--line);
+}
+
+footer .soft {
+  flex: 1 1 20rem;
 }
 
 @media (max-width: 960px) {
