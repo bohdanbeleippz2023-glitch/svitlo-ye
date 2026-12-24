@@ -9,6 +9,7 @@ const CHART_HEIGHT = 92
 const { day, outageHours, step, toggleOutage } = useHome()
 
 const hours = Array.from({ length: HOURS_PER_DAY }, (_, hour) => hour)
+const formatHour = (hour) => String(hour).padStart(2, '0')
 const points = computed(() =>
   day.value.charge.map((charge, x) => `${x} ${(100 - charge * CHART_HEIGHT).toFixed(1)}`).join('L'),
 )
@@ -49,11 +50,11 @@ function seek(event) {
         v-for="hour in hours"
         :key="hour"
         type="button"
-        :aria-label="`Без світла з ${hour}:00 до ${hour + 1}:00`"
+        :aria-label="`Без світла з ${formatHour(hour)}:00 до ${formatHour(hour + 1)}:00`"
         :aria-pressed="outageHours.includes(hour)"
         @click="toggleOutage(hour)"
       >
-        {{ String(hour).padStart(2, '0') }}
+        {{ formatHour(hour) }}
       </button>
     </div>
   </section>
