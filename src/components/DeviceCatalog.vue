@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useSelectedDevices } from '../composables/useSelectedDevices.js'
 import { devices } from '../data/devices.js'
 import { getTotalLoad } from '../domain/load.js'
 
-const selectedIds = ref([])
+const { selectedIds } = useSelectedDevices()
 const totalLoad = computed(() => getTotalLoad(devices, selectedIds.value))
 </script>
 
