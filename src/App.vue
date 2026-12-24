@@ -1,5 +1,5 @@
 <script setup>
-import { provide, ref } from 'vue'
+import { defineAsyncComponent, provide, ref } from 'vue'
 import AddDeviceDialog from './components/AddDeviceDialog.vue'
 import AppStatus from './components/AppStatus.vue'
 import AdvicePanel from './components/AdvicePanel.vue'
@@ -20,6 +20,9 @@ const { notice, hasFreeSlot } = home
 const { isPlaying, toggle: togglePlayback, stop: stopPlayback } = useDayPlayback(home.step)
 
 const showStationCompare = useStationCompareFlag(window.localStorage)
+
+const showMonitoringCheck = new URLSearchParams(window.location.search).has('monitoring-check')
+const MonitoringCheck = defineAsyncComponent(() => import('./components/MonitoringCheck.vue'))
 
 const dialog = ref(null)
 const stage = ref(null)
@@ -68,6 +71,8 @@ function showAddedDevice() {
         <AdvicePanel />
       </div>
     </main>
+
+    <MonitoringCheck v-if="showMonitoringCheck" />
 
     <footer>
       <p class="soft">

@@ -1,3 +1,5 @@
+import { log } from '../utils/logger.js'
+
 export const FLAGS_KEY = 'svitlo-ye:flags'
 export const FLAGS_TIMEOUT_MS = 3000
 
@@ -18,9 +20,11 @@ export async function fetchFlags(storage) {
   let flags = { ...safeFlags }
   try {
     const response = await fetch('/api/flags', { signal: AbortSignal.timeout(FLAGS_TIMEOUT_MS) })
-    if (response.ok) flags = sanitize(await response.json())
-  } catch {
-    // Мережа недоступна: лишаємо безпечні значення.
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    flags = sanitize(await response.json())
+  } catch (error) {
+    // Лишаємо безпечні значення, але команда має знати, що прапорці недоступні.
+    log('warn', 'flags_unavailable', { reason: error.message })
   }
   try {
     storage.setItem(FLAGS_KEY, JSON.stringify(flags))

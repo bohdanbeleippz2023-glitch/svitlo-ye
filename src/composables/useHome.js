@@ -7,6 +7,7 @@ import { simulateDay } from '../domain/simulation.js'
 import { getStatus } from '../domain/status.js'
 import { slots } from '../scene/layout.js'
 import { loadHome, saveHome } from '../services/homeStorage.js'
+import { log, startAction, trackStep } from '../utils/logger.js'
 
 export const HOME_KEY = Symbol('home')
 const EVENING_STEP = 226
@@ -47,15 +48,21 @@ export function createHome({ storage }) {
   )
   const hasFreeSlot = computed(() => customDevices.value.length < slots.length)
 
-  watch([selectedIds, customDevices, outageHours, capacityWh, startCharge], () =>
-    saveHome(storage, {
+  // Після першої невдачі більше не пробуємо: інакше кожне натискання створювало б нову подію.
+  let canSave = true
+  watch([selectedIds, customDevices, outageHours, capacityWh, startCharge], () => {
+    if (!canSave) return
+    canSave = saveHome(storage, {
       selectedIds: selectedIds.value,
       customDevices: customDevices.value,
       outageHours: outageHours.value,
       capacityWh: capacityWh.value,
       startCharge: startCharge.value,
-    }),
-  )
+    })
+    if (canSave) return
+    const text = 'Не вдалося зберегти зміни. Вони діятимуть, доки ти не закриєш сторінку.'
+    notice.value = { id: notice.value?.id ?? null, text }
+  })
 
   const findDevice = (id) => devices.value.find((device) => device.id === id)
   const isOn = (id) => selectedIds.value.includes(id)
@@ -76,6 +83,7 @@ export function createHome({ storage }) {
 
   // Повертає помилки полів. Якщо їх немає, прилад уже стоїть у домі й увімкнений.
   function addDevice(input) {
+    startAction('add_device')
     const errors = validateDevice(input)
     if (Object.keys(errors).length > 0) return errors
 
@@ -85,6 +93,8 @@ export function createHome({ storage }) {
     if (slot === -1) return { name: 'У домі більше немає місця' }
 
     const device = createCustomDevice(input, slot)
+    trackStep('Прилад поставлено в дім', { kind: device.kind, watts: device.averageWatts })
+    log('info', 'device_added', { kind: device.kind, slot })
     customDevices.value = [...customDevices.value, device]
     selectedIds.value = [...selectedIds.value, device.id]
     notice.value = {
