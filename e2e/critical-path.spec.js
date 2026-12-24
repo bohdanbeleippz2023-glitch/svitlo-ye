@@ -39,3 +39,7 @@ test('людина додає кавомашину, вимикає її в бу�
   await expect(pin).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('total')).toHaveText('270 Вт')
 })
+
+test('готова збірка позначена як робоча версія', async ({ page }) => {
+  await expect(page.getByTestId('app-status')).toHaveText('Робоча версія')
+})
