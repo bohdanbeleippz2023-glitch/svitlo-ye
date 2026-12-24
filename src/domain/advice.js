@@ -6,9 +6,7 @@ const CAPACITY_STEP_WH = 100
 
 // Години, перед якими варто все зарядити: початок кожного відключення.
 export function getOutageStarts(outageHours) {
-  return outageHours
-    .filter((hour) => !outageHours.includes(hour - 1))
-    .sort((a, b) => a - b)
+  return outageHours.filter((hour) => !outageHours.includes(hour - 1)).sort((a, b) => a - b)
 }
 
 // Порада для доби. status:

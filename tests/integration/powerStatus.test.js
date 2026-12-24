@@ -6,7 +6,10 @@ import { HOME_KEY } from '../../src/composables/useHome.js'
 
 // Stub: компонент отримує готовий стан замість справжнього розрахунку.
 function mountWithStatus(status, step = 100) {
-  const home = { step: ref(step), status: ref({ charge: 0.5, changesAt: null, depletesAt: null, ...status }) }
+  const home = {
+    step: ref(step),
+    status: ref({ charge: 0.5, changesAt: null, depletesAt: null, ...status }),
+  }
   return mount(PowerStatus, { global: { provide: { [HOME_KEY]: home } } })
 }
 
