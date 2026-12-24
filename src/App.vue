@@ -1,13 +1,130 @@
 <script setup>
-import DeviceCatalog from './components/DeviceCatalog.vue'
+import { provide, ref } from 'vue'
+import AddDeviceDialog from './components/AddDeviceDialog.vue'
+import AdvicePanel from './components/AdvicePanel.vue'
+import BatterySettings from './components/BatterySettings.vue'
+import DayTimeline from './components/DayTimeline.vue'
+import DeviceList from './components/DeviceList.vue'
+import HouseScene from './components/HouseScene.vue'
+import PowerStatus from './components/PowerStatus.vue'
+import { useDayPlayback } from './composables/useDayPlayback.js'
+import { createHome, HOME_KEY } from './composables/useHome.js'
+
+const home = createHome({ storage: window.localStorage })
+provide(HOME_KEY, home)
+
+const { notice, hasFreeSlot } = home
+const { isPlaying, toggle: togglePlayback, stop: stopPlayback } = useDayPlayback(home.step)
+
+const dialog = ref(null)
+const stage = ref(null)
+
+function showAddedDevice() {
+  stage.value.scrollIntoView?.({ block: 'nearest' })
+}
 </script>
 
 <template>
-  <main>
-    <header class="intro">
+  <div class="page">
+    <header class="top">
       <h1>Світло є</h1>
-      <p>Дізнайся, які прилади працюватимуть без світла і на скільки вистачить батареї.</p>
+      <p class="soft">
+        Дізнайся, які прилади працюватимуть без світла і на скільки вистачить батареї.
+      </p>
     </header>
-    <DeviceCatalog />
-  </main>
+
+    <main>
+      <section ref="stage" class="stage" aria-label="Мій дім зараз">
+        <HouseScene />
+        <PowerStatus :is-playing="isPlaying" @toggle-playback="togglePlayback" />
+      </section>
+
+      <div class="under-stage">
+        <p aria-live="polite" data-testid="notice">
+          {{
+            notice?.text ??
+            'Торкнись кружечка на приладі, щоб увімкнути або вимкнути його. Жовтий працює, темний вимкнено, червоний лишився без живлення.'
+          }}
+        </p>
+        <button type="button" class="primary" :disabled="!hasFreeSlot" @click="dialog.open()">
+          {{ hasFreeSlot ? 'Додати прилад' : 'У домі більше немає місця' }}
+        </button>
+      </div>
+
+      <DayTimeline @seek="stopPlayback" />
+
+      <div class="columns">
+        <section aria-labelledby="devices-title">
+          <DeviceList />
+          <BatterySettings />
+        </section>
+        <AdvicePanel />
+      </div>
+    </main>
+
+    <footer class="soft">
+      Оцінка за середньою потужністю, ККД 85 % і зарядкою до 500 Вт. Пускову потужність приладів
+      застосунок не враховує.
+    </footer>
+
+    <AddDeviceDialog ref="dialog" @added="showAddedDevice" />
+  </div>
 </template>
+
+<style scoped>
+.page {
+  max-width: 77.5rem;
+  margin: auto;
+  padding-inline: max(1rem, 4vw);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 1.125rem;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--panel);
+}
+
+.under-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.under-stage p {
+  flex: 1 1 20rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+  padding-block: 2.5rem 3rem;
+}
+
+footer {
+  padding-block: 1.125rem 2rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 960px) {
+  .stage,
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
