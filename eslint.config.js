@@ -29,7 +29,7 @@ export default defineConfig([
   },
   { files: ['src/**/*.{js,vue}', 'tests/**/*.js'], languageOptions: { globals: globals.browser } },
   {
-    files: ['*.config.js', 'e2e/**/*.js', 'scripts/**/*.js'],
+    files: ['*.config.js', 'api/**/*.js', 'e2e/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: { ...globals.node, document: 'readonly' } },
   },
   { files: ['scripts/**/*.js'], rules: { 'no-console': 'off' } },
