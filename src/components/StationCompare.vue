@@ -1,4 +1,5 @@
 <script setup>
+import posthog from 'posthog-js'
 import { computed } from 'vue'
 import { useHome } from '../composables/useHome.js'
 import { compareStations } from '../domain/stations.js'
@@ -21,6 +22,16 @@ const stations = computed(() =>
     outageHours: outageHours.value,
   }),
 )
+
+function selectStation(station) {
+  if (station.capacityWh === capacityWh.value) return
+  capacityWh.value = station.capacityWh
+  posthog.capture('station_capacity_selected', {
+    capacity_wh: station.capacityWh,
+    source: 'comparison',
+    is_enough: station.isEnough,
+  })
+}
 </script>
 
 <template>
@@ -37,7 +48,7 @@ const stations = computed(() =>
           type="button"
           :class="{ enough: station.isEnough }"
           :aria-pressed="station.capacityWh === capacityWh"
-          @click="capacityWh = station.capacityWh"
+          @click="selectStation(station)"
         >
           <span class="display">{{ station.capacityWh }} Вт·год</span>
           <span class="bar" aria-hidden="true">

@@ -1,4 +1,5 @@
 <script setup>
+import posthog from 'posthog-js'
 import { computed, nextTick, reactive, ref } from 'vue'
 import { useHome } from '../composables/useHome.js'
 import { OTHER_KIND, presets } from '../data/presets.js'
@@ -33,6 +34,7 @@ async function choosePreset(preset) {
 function open() {
   choose(presets[0])
   dialog.value.showModal()
+  posthog.capture('add_device_dialog_opened')
 }
 
 function submit() {

@@ -6,3 +6,5 @@ reports
 .stryker-tmp
 package-lock.json
 .vercel
+# Розділ PostHog в AGENTS.md керується командою hog
+AGENTS.md

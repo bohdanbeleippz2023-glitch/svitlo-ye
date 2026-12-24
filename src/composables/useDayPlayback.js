@@ -1,3 +1,4 @@
+import posthog from 'posthog-js'
 import { onScopeDispose, ref } from 'vue'
 import { STEPS_PER_DAY } from '../domain/time.js'
 
@@ -19,6 +20,7 @@ export function useDayPlayback(step) {
     stop()
     step.value = 0
     isPlaying.value = true
+    posthog.capture('day_playback_started')
     timer = setInterval(() => {
       step.value = Math.min(LAST_STEP, step.value + STEPS_PER_TICK)
       if (step.value === LAST_STEP) stop()

@@ -3,6 +3,7 @@ import { presets } from '../data/presets.js'
 import { MAX_NAME_LENGTH, MAX_WATTS } from '../domain/customDevice.js'
 import { HOURS_PER_DAY } from '../domain/time.js'
 import { slots } from '../scene/layout.js'
+import { posthogLog } from './posthogLog.js'
 
 export const STORAGE_KEY = 'svitlo-ye:home'
 export const capacityOptions = [500, 1024, 2048, 3600]
@@ -64,8 +65,10 @@ export function loadHome(storage) {
   try {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY))
     return saved && typeof saved === 'object' ? sanitizeHome(saved) : getDefaultHome()
-  } catch {
+  } catch (error) {
     // Сховище недоступне або дані пошкоджені: починаємо зі стандартного дому.
+    // Лише назва помилки: її текст може містити збережені дані користувача.
+    posthogLog.warn('home settings load failed', { error_name: error?.name })
     return getDefaultHome()
   }
 }
@@ -73,7 +76,8 @@ export function loadHome(storage) {
 export function saveHome(storage, home) {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(home))
-  } catch {
+  } catch (error) {
     // Без сховища налаштування працюють до оновлення сторінки.
+    posthogLog.warn('home settings save failed', { error_name: error?.name })
   }
 }
